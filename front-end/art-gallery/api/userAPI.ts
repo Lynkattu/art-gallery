@@ -1,3 +1,5 @@
+import type { ArtCollection } from "../models/artCollection";
+
 const apiUrl = import.meta.env.VITE_API_URL;
 
 // login user
@@ -83,6 +85,7 @@ async function resetPassword(token: string, newPassword: string) {
     }
 }
 
+// change user icon
 async function changeUserIcon(userId: string, iconFile: File) {
     try {
         const formData = new FormData();
@@ -101,14 +104,19 @@ async function changeUserIcon(userId: string, iconFile: File) {
 }
 
 // post art collection
-async function postArtCollection(userId: string) {
+async function postArtCollection(userId: string | undefined, name: string, isPublic: boolean = false) {
     try {
+        if (!userId) {
+            console.log("User ID is undefined");
+            throw new Error("User ID is required to post a collection");
+        }
         const res = await fetch(`${apiUrl}/users/${userId}/collections`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             },
-            credentials: "include"
+            credentials: "include",
+            body: JSON.stringify({ name, isPublic }),
         });
         return res;
     } catch (error) {
@@ -117,4 +125,30 @@ async function postArtCollection(userId: string) {
     }
 }
 
-export { getUserProfile, postUserLogin, sendResetLink, resetPassword, changeUserIcon, postArtCollection };
+async function fetchUserCollections(userId: string | undefined) {
+    try {
+        if (!userId) {
+            console.log("User ID is undefined");
+            throw new Error("User ID is required to fetch collections");
+        }
+
+        const res = await fetch(`${apiUrl}/users/${userId}/collections`, {
+            credentials: "include"
+        });
+
+        const data = await res.json();
+
+        return data.collections.map((collection: ArtCollection) => ({
+            name: collection.name, 
+            id: collection.id, 
+            description: collection.description,
+            createdAt: new Date(collection.createdAt), 
+            updatedAt: new Date(collection.updatedAt)
+        }));
+    } catch (error) {
+        console.error("Error fetching collections:", error);
+        throw error;
+    }
+}
+
+export { getUserProfile, postUserLogin, sendResetLink, resetPassword, changeUserIcon, postArtCollection, fetchUserCollections };

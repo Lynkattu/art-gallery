@@ -1,8 +1,10 @@
+import type { ArtPath } from "./artPathModel";
+
 export interface ArtCollection {
     id: string;
     name: string;
     description: string;
-    artworks: string[]; // Array of artwork IDs
+    artworks?: ArtPath[]; // optional property for artworks in the collection
     createdAt: Date;
     updatedAt: Date;
 }

@@ -664,18 +664,41 @@ export default function(app, upload_user_icons) {
         }
 
         try {
+            // generate a UUID for the art ID
+            const id = uuidv4().replace(/-/g, '');
+
             const [result] = await pool.query(
                 `
-                INSERT INTO collections (user_id, name, is_public)
-                VALUES (UNHEX(?), ?, ?)
+                INSERT INTO art_collections (id, user_id, name, is_public)
+                VALUES (UNHEX(?), UNHEX(?), ?, ?)
                 `,
-                [userId, name, isPublic]
+                [id, userId, name, isPublic]
             );
 
             res.status(201).json({ message: "Collection created successfully", id: result.insertId });
         } catch (err) {
             console.error("Error creating collection:", err);
             res.status(500).json({ message: "Failed to create collection" });
+        }
+    });
+
+    app.get('/users/:id/collections', authentication, async (req, res) => {
+        const userId = req.params.id;
+
+        try {
+            const [collections] = await pool.query(
+                `
+                SELECT HEX(id) as id, name, is_public, created_at, updated_at
+                FROM art_collections
+                WHERE user_id = UNHEX(?)
+                `,
+                [userId]
+            );
+
+            res.status(200).json({ collections });
+        } catch (err) {
+            console.error("Error fetching collections:", err);
+            res.status(500).json({ message: "Failed to fetch collections" });
         }
     });
 }
