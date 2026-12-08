@@ -8,3 +8,15 @@
     border-radius: 16px;
     border: 1px solid black;
 }
+
+.view-collection ul {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+    grid-column-gap: 0.5rem;
+    justify-content: center;
+    justify-items: left;
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}

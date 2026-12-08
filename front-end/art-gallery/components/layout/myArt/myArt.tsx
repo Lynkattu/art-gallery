@@ -8,7 +8,7 @@ import type { Art } from '../../../models/artModel.ts';
 import { toast, ToastContainer } from 'react-toastify';
 import TagcardCollection from '../tagcardCollection/TagcardCollection.tsx';
 import TagInput from '../../basic/tagInput/tagInput.tsx';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 
 type props = {
@@ -16,13 +16,63 @@ type props = {
 }
 
 function MyArt({ user }: props) {
-    const {isLoading} = useQuery({
+
+    const queryClient = useQueryClient();
+    const {data: userArts, isLoading} = useQuery({
         queryKey: ['userArt', user?.id], 
-        queryFn: getUserArt,
+        queryFn: async () => {
+            if (!user?.id) return [];
+            const arts = await fetchArtByUser(user.id);
+            return arts ? arts : [];
+        },
         enabled: !!user, // only run the query if user is not null
     });
 
-    const [userArts, setUserArts] = useState<ArtPath[] | null>(null);
+
+    const deleteArtMutation = useMutation({
+        mutationFn: (artId: string) => deleteArt(artId),
+
+        onSuccess: () => {
+            setSelectedArt(null);
+
+            queryClient.invalidateQueries({
+                queryKey: ['userArt', user?.id],
+            });
+
+            toast.success("Art deleted successfully", {
+                position: 'bottom-center',
+                autoClose: 3000,
+            });
+        },
+
+        onError: (error) => {
+            toast.error(`Art deletion failed: ${error}`, {
+                position: 'bottom-center',
+            });
+        },
+    });
+
+
+    const updateArtMutation = useMutation({
+        mutationFn: (updatedArt: Art) => updateArt(updatedArt),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['userArt', user?.id],
+            });
+            toast.success("Art updated successfully", {
+                position: 'bottom-center',
+                autoClose: 3000,
+            });
+        },
+
+        onError: (error) => {
+            toast.error(`Art update failed: ${error}`, {
+                position: 'bottom-center',
+            });
+        },
+    });
+
     const [selectedArt, setSelectedArt] = useState<ArtPath | null>(null);
 
     const [formData, setFormData] = useState<Art>({
@@ -55,25 +105,12 @@ function MyArt({ user }: props) {
         });
     };
 
-    const handleDelete = async (e: { preventDefault: () => void; }) => {
-        e.preventDefault(); // prevents page navigation
-        if (selectedArt != null && selectedArt.id != null) {
-            const deletedArt = await deleteArt(selectedArt?.id)
-            if (deletedArt.success == false) {
-                toast.error(deletedArt.error, {
-                    position: 'bottom-center',
-                    autoClose: 3000,
-                });
-                return;
-            }
-            toast.success("Art deleted successfully", {
-                position: 'bottom-center',
-                autoClose: 3000,
-            });
-            getUserArt();
-            setSelectedArt(null);
+
+    const handleDeleteArt = (artId: string | null | undefined) => {
+        if (artId) {
+            deleteArtMutation.mutate(artId);
         }
-    }
+    };
 
     const handleSubmitChange = async (e: { preventDefault: () => void; }) => {
         e.preventDefault(); // prevents page navigation
@@ -84,30 +121,9 @@ function MyArt({ user }: props) {
             });
             return;
         }
-        const artUpdate = await updateArt(formData);
-        if (artUpdate.success == false) {
-            toast.error(`Art post failed: ${artUpdate.error}`, {
-            position: 'bottom-center',
-            autoClose: 3000,
-            });
-            return;
-        }
-        // show success toast
-        toast.success("Art Updated successfully!", {
-            position: 'bottom-center',
-            autoClose: 3000,
-        });
-        
-        getUserArt();
+        updateArtMutation.mutate(formData);
     };
 
-    async function getUserArt() {
-        if (user != null) {
-            const arts = await fetchArtByUser(user.id);
-            console.log("Fetched art:", arts);
-            setUserArts(arts)
-        }
-    }
 
     const artEdit: JSX.Element = (
         <div className="modify-art">
@@ -119,8 +135,8 @@ function MyArt({ user }: props) {
                 <TagcardCollection tags={formData.tags ? formData.tags : []} setFormData={setFormData}/>
                 <TagInput setFormData={setFormData} formData={formData} />
                 <div className='form-buttons'>
-                    <button onClick={handleSubmitChange}>Submit Change</button>
-                    <button onClick={handleDelete}>Delete</button>
+                    <button type="submit" onClick={handleSubmitChange}>Submit Change</button>
+                    <button type="button" onClick={() => handleDeleteArt(selectedArt?.id)}>Delete Art</button>
                 </div>
             </form>
         </div>
@@ -149,4 +165,3 @@ function MyArt({ user }: props) {
 }
 
 export default MyArt;
-

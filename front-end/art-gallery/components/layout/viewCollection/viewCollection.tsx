@@ -4,6 +4,7 @@ import './viewCollection.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserContext } from '../../../contexts/userContext';
 import type { ArtCollection } from '../../../models/artCollection';
+import CollectionCard from '../../basic/collectionCard/collectionCard';
 
 
 function ViewCollection() {
@@ -11,7 +12,11 @@ function ViewCollection() {
     const queryClient = useQueryClient();
     const { data: collections } = useQuery({
         queryKey: ['collections', user?.id],
-        queryFn: () => fetchUserCollections(user?.id),
+        queryFn: async () => {
+            if (!user?.id) return [];
+            const result = await fetchUserCollections(user?.id);
+            return result;
+        },
         enabled: !!user?.id,
     });
 
@@ -39,7 +44,9 @@ function ViewCollection() {
         </button>
         <ul>
             {collections?.map((collection: ArtCollection) => (
-                <li key={collection.id}>{collection.name}</li>
+                <li key={collection.id}>
+                    <CollectionCard collection={collection} />
+                </li>
             ))}
         </ul>
     </div>;
