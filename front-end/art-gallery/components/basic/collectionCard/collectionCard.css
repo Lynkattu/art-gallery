@@ -10,6 +10,7 @@
     background-color: rgba(0, 0, 0, 0.3);
     border-radius: 16px;
     border: 1px solid black;
+    padding: 6px;
 }
 
 .collection-card h4 {
@@ -31,7 +32,6 @@
 
 .collection-card .delete-icon {
     font-size: 36px;
-    margin: 5px;
     padding: 8px;
     color: red;
     cursor: pointer;
@@ -40,13 +40,21 @@
     transition: color 0.2s ease;
 }
 
+.collection-card .delete-icon:hover {
+    background-color: rgba(200, 200, 200, 0.1);
+}
+
+
 .collection-card .edit-icon {
     font-size: 36px;
-    margin: 5px;
     padding: 8px;
-    color: yellow;
+    color: blue;
     cursor: pointer;
     border-radius: 50%;
     background-color: rgba(0, 0, 0, 0.5);
     transition: color 0.2s ease;
+}
+
+.collection-card .edit-icon:hover {
+    background-color: rgba(200, 200, 200, 0.1);
 }

@@ -695,7 +695,16 @@ export default function(app, upload_user_icons) {
                 [userId]
             );
 
-            res.status(200).json({ collections });
+            
+            const collectionsData = collections.map((collection) => ({
+                id: collection.id,
+                name: collection.name,
+                isPublic: collection.is_public,
+                createdAt: collection.created_at,
+                updatedAt: collection.updated_at
+            }));
+
+            res.status(200).json({ collections: collectionsData });
         } catch (err) {
             console.error("Error fetching collections:", err);
             res.status(500).json({ message: "Failed to fetch collections" });

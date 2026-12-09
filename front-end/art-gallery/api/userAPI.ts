@@ -138,10 +138,12 @@ async function fetchUserCollections(userId: string | undefined) {
 
         const data = await res.json();
 
+        console.log("Fetched collections data:", data);
         return data.collections.map((collection: ArtCollection) => ({
             name: collection.name, 
             id: collection.id, 
             description: collection.description,
+            isPublic: collection.isPublic,
             createdAt: new Date(collection.createdAt), 
             updatedAt: new Date(collection.updatedAt)
         }));

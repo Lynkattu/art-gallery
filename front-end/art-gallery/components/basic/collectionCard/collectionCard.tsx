@@ -5,15 +5,23 @@ import { MdModeEditOutline } from "react-icons/md";
 
 interface CollectionCardProps {
     collection: ArtCollection;
+    setCollectionViewState: (state: string) => void;
+    setSelectedCollection: (collection: ArtCollection | null) => void;
 }
 
-function CollectionCard({ collection }: CollectionCardProps) {
+function CollectionCard({ collection, setCollectionViewState, setSelectedCollection }: CollectionCardProps) {
+
+
     return (
         <div className="collection-card">
             <h4>{collection.name}</h4>
             <div className="icon-container">
-                <MdModeEditOutline title="Edit Collection" className="edit-icon" onClick={() => {}} />
-                <RiDeleteBin6Line title="Delete Collection" className="delete-icon" onClick={() => {}} />
+                <MdModeEditOutline title="Edit Collection" className="edit-icon" onClick={() => {
+                    setCollectionViewState("EDIT");
+                    setSelectedCollection(collection);
+                }} />
+                <RiDeleteBin6Line title="Delete Collection" className="delete-icon" onClick={() => {
+                }} />
             </div>
 
         </div>
