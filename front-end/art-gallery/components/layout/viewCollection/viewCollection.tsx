@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, type JSX } from 'react';
-import { fetchUserCollections, postArtCollection } from '../../../api/userAPI';
+import { deleteArtCollection, fetchUserCollections, postArtCollection } from '../../../api/userAPI';
 import './viewCollection.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserContext } from '../../../contexts/userContext';
@@ -44,6 +44,22 @@ function ViewCollection() {
             },
     });
 
+    const deleteCollection = useMutation({
+        mutationKey: ['collections'],
+        mutationFn: (collectionId: string) => 
+            deleteArtCollection(user?.id, collectionId),
+            onSuccess: () => {
+                queryClient.invalidateQueries({
+                    queryKey: ['collections', user?.id],
+                })
+            },
+
+            onError: (error: any) => {
+                console.log('DELETE error:', error.response?.data);
+                console.log('Status:', error.response?.status);
+            },
+    });
+
     const [formData, setFormData] = useState({
         collectionName: "",
         isPublic: false,
@@ -64,12 +80,13 @@ function ViewCollection() {
         e.preventDefault();
 
         if (getCollectionViewState === collectionViewStates[0]) {
-            // Handle edit collection logic
+            setGetCollectionViewState(collectionViewStates[2]);
         }
         else if (getCollectionViewState === collectionViewStates[1]) {
             // Handle create collection logic
             const collectionName = formData.collectionName;
             newCollection.mutate({ name: collectionName, isPublic: formData.isPublic });
+            setGetCollectionViewState(collectionViewStates[2]);
         }
         
     }
@@ -131,10 +148,11 @@ function ViewCollection() {
                     </li>
                     {collections?.map((collection: ArtCollection) => (
                         <li key={collection.id}>
-                            <CollectionCard 
+                            <CollectionCard
                                 collection={collection} 
                                 setCollectionViewState={setGetCollectionViewState}
                                 setSelectedCollection={setGetSelectedCollection}
+                                deleteArtCollection={(collectionId: string) => deleteCollection.mutate(collectionId)}
                             />
                         </li>
                     ))}

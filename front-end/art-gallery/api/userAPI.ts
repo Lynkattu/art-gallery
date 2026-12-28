@@ -153,4 +153,23 @@ async function fetchUserCollections(userId: string | undefined) {
     }
 }
 
-export { getUserProfile, postUserLogin, sendResetLink, resetPassword, changeUserIcon, postArtCollection, fetchUserCollections };
+async function deleteArtCollection(userId: string | undefined, collectionId: string) {
+    try {
+        if (!userId || !collectionId) {
+            console.log("User ID or Collection ID is empty or undefined");
+            throw new Error("User ID and Collection ID are required to delete a collection");
+        }
+
+        const res = await fetch(`${apiUrl}/users/${userId}/collections/${collectionId}`, {
+            method: "DELETE",
+            credentials: "include"
+        });
+        
+        return res;
+    } catch (error) {
+        console.error("Error deleting art collection:", error);
+        throw error;
+    }
+}
+
+export { getUserProfile, postUserLogin, sendResetLink, resetPassword, changeUserIcon, postArtCollection, fetchUserCollections, deleteArtCollection };

@@ -710,4 +710,28 @@ export default function(app, upload_user_icons) {
             res.status(500).json({ message: "Failed to fetch collections" });
         }
     });
+
+    app.delete('/users/:userId/collections/:collectionId', authentication, async (req, res) => {
+        const { userId, collectionId } = req.params;
+
+        try {
+            const [result] = await pool.query(
+                `
+                DELETE FROM art_collections
+                WHERE id = UNHEX(?)
+                AND user_id = UNHEX(?)
+                `,
+                [collectionId, userId]
+            );
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({ message: "Collection not found or not owned by user" });
+            }
+
+            res.status(200).json({ message: "Collection deleted successfully" });
+        } catch (err) {
+            console.error("Error deleting collection:", err);
+            res.status(500).json({ message: "Failed to delete collection" });
+        }
+    });
 }

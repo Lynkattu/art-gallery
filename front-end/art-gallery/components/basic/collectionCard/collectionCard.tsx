@@ -7,9 +7,10 @@ interface CollectionCardProps {
     collection: ArtCollection;
     setCollectionViewState: (state: string) => void;
     setSelectedCollection: (collection: ArtCollection | null) => void;
+    deleteArtCollection: (collectionId: string) => void;
 }
 
-function CollectionCard({ collection, setCollectionViewState, setSelectedCollection }: CollectionCardProps) {
+function CollectionCard({ collection, setCollectionViewState, setSelectedCollection, deleteArtCollection }: CollectionCardProps) {
 
 
     return (
@@ -21,6 +22,7 @@ function CollectionCard({ collection, setCollectionViewState, setSelectedCollect
                     setSelectedCollection(collection);
                 }} />
                 <RiDeleteBin6Line title="Delete Collection" className="delete-icon" onClick={() => {
+                    deleteArtCollection(collection.id);
                 }} />
             </div>
 
