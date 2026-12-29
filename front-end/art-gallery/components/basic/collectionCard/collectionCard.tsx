@@ -12,11 +12,11 @@ interface CollectionCardProps {
 
 function CollectionCard({ collection, setCollectionViewState, setSelectedCollection, deleteArtCollection }: CollectionCardProps) {
 
-
+     
     return (
         <div className="collection-card">
             <h4>{collection.name}</h4>
-            <div className="icon-container">
+            <div className="icon-container" onClick={() => {}}>
                 <MdModeEditOutline title="Edit Collection" className="edit-icon" onClick={() => {
                     setCollectionViewState("EDIT");
                     setSelectedCollection(collection);

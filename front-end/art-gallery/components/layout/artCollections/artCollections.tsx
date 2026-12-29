@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState, type JSX } from 'react';
 import { deleteArtCollection, fetchUserCollections, postArtCollection } from '../../../api/userAPI';
-import './viewCollection.css';
+import './artCollections.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserContext } from '../../../contexts/userContext';
 import type { ArtCollection } from '../../../models/artCollection';
@@ -8,7 +8,7 @@ import CollectionCard from '../../basic/collectionCard/collectionCard';
 
 
 
-function ViewCollection() {
+function ArtCollections() {
     const {user} = useContext(UserContext);
 
     const collectionViewStates: string[] = ["EDIT", "CREATE", "NONE"];
@@ -27,6 +27,7 @@ function ViewCollection() {
         enabled: !!user?.id,
     });
 
+    // handles creating new collection
     const newCollection = useMutation({
         mutationKey: ['collections'],
         mutationFn: (newCollectionData: { name: string; isPublic: boolean }) => 
@@ -136,10 +137,10 @@ function ViewCollection() {
     )
 
 
-    return <div className='view-collection'>
+    return <div className='art-collections'>
         <h3>Collections</h3>
-        <div className='view-collection-separator'>
-            <div className='collection-list'>
+        <div className='art-collections-separator'>
+            <div className='collections-list'>
                 <ul>
                     <li>
                         <button onClick={() => setGetCollectionViewState(collectionViewStates[1])}>
@@ -167,4 +168,4 @@ function ViewCollection() {
     </div>;
 }
 
-export default ViewCollection;
+export default ArtCollections;

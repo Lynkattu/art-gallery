@@ -40,6 +40,7 @@ arts (
     title VARCHAR(64) NOT NULL,
     description VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_arts_user
         FOREIGN KEY (user_id)

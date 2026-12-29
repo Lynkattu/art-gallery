@@ -734,4 +734,64 @@ export default function(app, upload_user_icons) {
             res.status(500).json({ message: "Failed to delete collection" });
         }
     });
+
+    // infinite scroll for collection arts
+    app.get('/users/:userId/collections/:collectionId', async (req, res) => {
+        try {
+            const { collectionId, userId} = req.params;
+
+            const [checkPrivacy] = await pool.query(
+                `
+                SELECT 
+                    is_public
+                FROM art_collections
+                WHERE id = UNHEX(?)`
+            )
+
+            if (checkPrivacy.length === 0) {
+                return res.status(404).json({ message: "Collection not found" });
+            }
+
+            const isPublic = checkPrivacy[0].is_public;
+
+            if (!isPublic && req.user.id !== userId) {
+                return res.status(403).json({ message: "You do not have access to this collection" });
+            }
+
+            const [rows] = await pool.query(
+                `
+                SELECT 
+                    HEX(a.id) as id,
+                    a.title, 
+                    a.description,
+                    a.file_path,
+                    a.created_at, 
+                    a.updated_at,
+                    GROUP_CONCAT(t.name) AS tags
+                FROM arts a
+                INNER JOIN art_collection_arts aca 
+                    ON a.id = aca.art_id
+                INNER JOIN art_collections ac
+                    ON ac.id = aca.collection_id
+                LEFT JOIN art_tags t
+                    ON a.id = t.art_id
+                GROUP BY 
+                    a.id,
+                    a.title, 
+                    a.description,
+                    a.file_path,
+                    a.created_at, 
+                    a.updated_at
+                ORDER BY a.created_at DESC
+                WHERE ac.id = UNHEX(?)
+                `,
+                [collectionId]
+            );
+
+
+        } catch (err) {
+            console.error("Error fetching collection:", err);
+            res.status(500).json({ message: "Failed to fetch collection" });
+        }
+    });
 }
